@@ -1,0 +1,152 @@
+# this is pretty much just a stardew rip off in terms of actual gameplay
+
+
+  import msvcrt
+
+key = msvcrt.getch()
+if key == b'\xe0':
+  key = msvcrt.getch()
+  if key == b'K':
+  cursor -= 1
+  elif key == b'M':
+  cursor += 1
+
+  #game state 
+
+  cursor_pos = 15
+
+  fish_pos = 10
+  fish_width = 8 
+  progress = 50
+
+
+  if fish_pos <= cursor_pos < fish_pos + fish_width:
+  progress += 2
+  else:
+    progress =-1
+
+  # clamnp
+
+  progress = max(0, min(progress, 100))
+
+  # fish difficulty can go here
+
+  fish_speed = 1 # (2 for faster, etc etc)
+
+
+
+  #enemy fish skills can do like random bursts???
+
+  if random.random() < 0.15:
+  fish_pos += random.randint(-5, 5)
+
+  # can use the above for maybe like, legendary fish too
+  if random.random() < 0.15
+  fish_pos += random.randint(-10, 10) # teleporting fish lmao
+
+
+  # making the actual bar 
+
+  bar_size = 30
+
+  bar = [ ' - '] * bar_size
+
+  for i in range(fish_width):
+    if fish_pos + i < bar_size
+  bar[fish_pos + i] = '='
+
+  bar[cursor_pos] = 'X'
+
+  print(''.join(bar))
+------------------------------------------------------------------------------------------------------------------------------------------------
+
+  import random
+import time
+import msvcrt
+
+def fishing_minigame(zone_size=8, fish_difficulty=3):
+    BAR_WIDTH = 50
+
+    cursor = BAR_WIDTH // 2
+    fish_pos = random.randint(0, BAR_WIDTH - zone_size)
+    fish_direction = random.choice([-1, 1])
+
+    progress = 50
+
+    while True:
+
+        # INPUT
+        while msvcrt.kbhit():
+            key = msvcrt.getch()
+
+            if key == b'\xe0':
+                key = msvcrt.getch()
+
+                if key == b'K':      # LEFT
+                    cursor -= 1
+
+                elif key == b'M':    # RIGHT
+                    cursor += 1
+
+        cursor = max(0, min(BAR_WIDTH - 1, cursor))
+
+        # FISH MOVEMENT
+        if random.random() < 0.15:
+            fish_direction *= -1
+
+        fish_pos += fish_direction * random.randint(
+            1,
+            fish_difficulty
+        )
+
+        fish_pos = max(
+            0,
+            min(BAR_WIDTH - zone_size, fish_pos)
+        )
+
+        # CATCHING LOGIC
+        if fish_pos <= cursor < fish_pos + zone_size:
+            progress += 2
+        else:
+            progress -= 2
+
+        progress = max(0, min(100, progress))
+
+        # DRAW
+        bar = ["-"] * BAR_WIDTH
+
+        for i in range(zone_size):
+            bar[fish_pos + i] = "="
+
+        bar[cursor] = "X"
+
+        print("\033[H\033[J", end="")  # Clear screen
+
+        print(f"Catch Progress: {progress}%")
+        print()
+        print("|" + "".join(bar) + "|")
+        print()
+        print("Use LEFT and RIGHT arrows")
+
+        # WIN
+        if progress >= 100:
+            return True
+
+        # LOSE
+        if progress <= 0:
+            return False
+
+        time.sleep(0.08)
+
+
+
+
+  caught = fishing_minigame(
+    zone_size=10,      # rod quality
+    fish_difficulty=4  # fish difficulty
+)
+
+if caught:
+    print("You caught the fish!")
+else:
+    print("The fish escaped!")
